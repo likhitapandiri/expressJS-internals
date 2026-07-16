@@ -1,6 +1,8 @@
 //app object itself doesn't "know" where a request should go. It only stores information about the routes.
 
 const http = require("http");
+const router = require("./router");
+const { create } = require("domain");
 
 function createApp() {
   // Private route registry
@@ -29,11 +31,10 @@ function createApp() {
     listen(port) {
       const server = http.createServer((req, res) => {
         // Find matching route
-        for (const route of routes) {
-          if (route.method === req.method && route.path === req.url) {
-            // Execute the registered callback
-            return route.handler(req, res);
-          }
+
+        const route=router.match(routes,req);
+        if(route){
+          return route.handler(req,res);
         }
 
         // No route matched
@@ -53,22 +54,4 @@ function createApp() {
   };
 }
 
-// Application Code
-const app = createApp();
-function homeHandler(req, res) {
-  res.end("Home");
-}
-
-function getUsersHandler(req, res) {
-  res.end("Get Users");
-}
-
-function createUserHandler(req, res) {
-  res.end("Create User");
-}
-
-app.get("/", homeHandler);
-app.get("/users", getUsersHandler);
-app.post("/users", createUserHandler);
-
-app.listen(3000);
+module.exports=createApp;
