@@ -6,6 +6,7 @@ const { create } = require("domain");
 const createRequest = require("./request");
 const createResponse = require("./response");
 const middlewareCheck = require("./middleware");
+const errorHandler = require("./error.middleware");
 
 function createApp() {
   // Private route registry
@@ -15,6 +16,8 @@ function createApp() {
   const routes = [];
 
   const middlewares = [];
+
+  const errorMiddlewares = [];
 
   return {
     get(path, handler) {
@@ -34,7 +37,11 @@ function createApp() {
     },
 
     use(fn){
+      if(fn.length === 4){
+        errorMiddlewares.push(fn);
+      }else{
       middlewares.push(fn);
+      }
     },
 
     listen(port) {
@@ -43,7 +50,11 @@ function createApp() {
         const request = createRequest(req);//now ur router never recieves nodes raw req , it recieves your frameworks req
         const response = createResponse(res);
         let index=0;
-        function next(){
+        function next(err){
+          if(err){
+            errorHandler(err,request,response,next);
+            return;
+          }
           if (index === middlewares.length) {
             const route = router.match(routes, request);
             if (route) {

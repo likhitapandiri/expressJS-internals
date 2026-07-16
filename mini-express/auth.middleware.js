@@ -1,6 +1,8 @@
 function auth(req, res,next) {
-  if (true) {
-    res.status(401).send("Unauthorized");
+  if (false) {
+     return next(
+      new Error("unauthorized")
+     )
   }
 
   next();
