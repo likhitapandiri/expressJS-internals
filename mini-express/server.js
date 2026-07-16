@@ -2,6 +2,7 @@
 const logger = require("./logger.middleware")
 const auth = require("./auth.middleware");
 const createApp = require("./app");
+const json = require("./jsonParse.middleware");
 
 const app = createApp();
 function homeHandler(req, res) {
@@ -38,6 +39,7 @@ function getUsersByIdHandler(req, res) {
 
 app.use(logger);
 app.use(auth);
+app.use(json);
 app.get("/", homeHandler);
 app.get("/users", getUsersHandler);
 app.post("/users", createUserHandler);

@@ -4,6 +4,7 @@ function auth(req, res,next) {
       new Error("unauthorized")
      )
   }
+  console.log("auth logger");
 
   next();
 }
