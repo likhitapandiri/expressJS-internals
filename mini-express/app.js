@@ -3,6 +3,7 @@
 const http = require("http");
 const router = require("./router");
 const { create } = require("domain");
+const createRequest = require("./request");
 
 function createApp() {
   // Private route registry
@@ -31,8 +32,9 @@ function createApp() {
     listen(port) {
       const server = http.createServer((req, res) => {
         // Find matching route
+        const request = createRequest(req);//now ur router never recieves nodes raw req , it recieves your frameworks req
 
-        const route=router.match(routes,req);
+        const route = router.match(routes, request);
         if(route){
           return route.handler(req,res);
         }
