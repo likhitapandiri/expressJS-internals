@@ -5,6 +5,7 @@ const router = require("./router");
 const { create } = require("domain");
 const createRequest = require("./request");
 const createResponse = require("./response");
+const middlewareCheck = require("./middleware");
 
 function createApp() {
   // Private route registry
@@ -12,6 +13,8 @@ function createApp() {
   //only get,post,listen can access it becuase of closures
 
   const routes = [];
+
+  const middlewares = [];
 
   return {
     get(path, handler) {
@@ -30,11 +33,16 @@ function createApp() {
       });
     },
 
+    use(fn){
+      middlewares.push(fn);
+    },
+
     listen(port) {
       const server = http.createServer((req, res) => {
         // Find matching route
         const request = createRequest(req);//now ur router never recieves nodes raw req , it recieves your frameworks req
         const response = createResponse(res);
+        middlewareCheck(middlewares,request, response);
         const route = router.match(routes, request);
         if(route){
           return route.handler(request, response);

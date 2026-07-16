@@ -1,4 +1,5 @@
 //applican code
+const logger = require("./logger.middleware")
 const createApp = require("./app");
 
 const app = createApp();
@@ -34,6 +35,7 @@ function getUsersByIdHandler(req, res) {
   });
 }
 
+app.use(logger);
 app.get("/", homeHandler);
 app.get("/users", getUsersHandler);
 app.post("/users", createUserHandler);
