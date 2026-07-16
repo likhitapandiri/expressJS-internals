@@ -2,9 +2,9 @@
 const logger = require("./logger.middleware")
 const auth = require("./auth.middleware");
 const createApp = require("./app");
-const json = require("./jsonParse.middleware");
-
+const json = require("./jsonParse.middleware");;
 const app = createApp();
+const userRouter=require("./userRouter");
 function homeHandler(req, res) {
   res.json({
     path:req.path,
@@ -40,10 +40,8 @@ function getUsersByIdHandler(req, res) {
 app.use(logger);
 app.use(auth);
 app.use(json()); 
+app.use("/users", userRouter);
 app.get("/", homeHandler);
-app.get("/users", getUsersHandler);
-app.post("/users", createUserHandler);
-app.get("/users/:id",getUsersByIdHandler);
 
 
 app.listen(3000);

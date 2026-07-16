@@ -1,53 +1,30 @@
-function match(routes,req){
-            for (const route of routes) {
-              if(route.method !== req.method){
-                continue;
-              }
+function createRouter() {
+  const routes = [];
 
-              const result =matchPath(route.path,req.path);
-                              req.params = result.params;
+  return {
+    get(path, handler) {
+      routes.push({
+        method: "GET",
+        path,
+        handler,
+      });
+    },
 
-              if(result.matched){
-                return route;
-              }
-            }
+    post(path, handler) {
+      routes.push({
+        method: "POST",
+        path,
+        handler,
+      });
+    },
 
-            return null;
+    getRoutes() {
+      return routes;
+    },
+  };
 }
 
-function matchPath(routePath,requestPath){
-    const routeParts = routePath.split("/").filter(Boolean);
-    const requestParts = requestPath.split("/").filter(Boolean);
+module.exports = createRouter;
 
-    if(routeParts.length != requestParts.length){
-        return {
-            matched:false,
-            params:{}
-        }
-    }
-
-    const params={};
-    for(let i=0;i<routeParts.length;i++){
-       const routePart = routeParts[i];
-       const requestPart = requestParts[i];
-
-       if(routePart.startsWith(":")){
-        const key = routePart.slice(1);
-        params[key]=requestPart;
-       }else if(routePart !== requestPart){
-        return {
-            matched:false,
-            params:{},
-        }
-       }
-    }
-    return {
-        matched:true,
-        params:params,
-    }
-
-}
-
-module.exports={
-    match,
-}
+// its same as app obj but there is no listen()
+//because a router never starts an HTTP server.

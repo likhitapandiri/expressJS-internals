@@ -1,7 +1,7 @@
 //app object itself doesn't "know" where a request should go. It only stores information about the routes.
 
 const http = require("http");
-const router = require("./router");
+const match = require("./matchRoutes");
 const { create } = require("domain");
 const createRequest = require("./request");
 const createResponse = require("./response");
@@ -18,6 +18,8 @@ function createApp() {
   const middlewares = [];
 
   const errorMiddlewares = [];
+
+  const mountedRouters = [];
 
   return {
     get(path, handler) {
@@ -36,42 +38,80 @@ function createApp() {
       });
     },
 
-    use(fn){
-      if(fn.length === 4){
-        errorMiddlewares.push(fn);
-      }else{
-      middlewares.push(fn);
+    use(arg1, arg2) {
+      // app.use(logger)
+
+      if (typeof arg1 === "function") {
+        if (arg1.length === 4) {
+          errorMiddlewares.push(arg1);
+        } else {
+          middlewares.push(arg1);
+        }
+
+        return;
       }
+
+      // app.use("/users", router)
+
+      mountedRouters.push({
+        basePath: arg1,
+        router: arg2,
+      });
     },
 
     listen(port) {
       const server = http.createServer((req, res) => {
         // Find matching route
-        const request = createRequest(req);//now ur router never recieves nodes raw req , it recieves your frameworks req
+        const request = createRequest(req); //now ur router never recieves nodes raw req , it recieves your frameworks req
         const response = createResponse(res);
-        let index=0;
-        function next(err){
-          if(err){
-            errorHandler(err,request,response,next);
-            return;
+        let index = 0;
+
+        function runRoute() {
+          // App routes
+          let route = match(routes, request);
+
+          if (route) {
+            return route.handler(request, response);
           }
-          if (index === middlewares.length) {
-            const route = router.match(routes, request);
+          // Mounted routers
+          for (const mounted of mountedRouters) {
+            if (!request.path.startsWith(mounted.basePath)) {
+              continue;
+            }
+
+            const originalPath = request.path;
+
+            request.path = request.path.slice(mounted.basePath.length) || "/";
+
+            route = match(mounted.router.getRoutes(), request);
+
+            request.path = originalPath;
+
             if (route) {
               return route.handler(request, response);
             }
-
-            // No route matched
-            response.statusCode = 404;
-            response.setHeader("Content-Type", "application/json");
-            response.send(
-              JSON.stringify({
-                message: "Route Not Found",
-              }),
-            ); //instead of end we call send
           }
+
+          response.statusCode = 404;
+          response.setHeader("Content-Type", "application/json");
+          response.send(
+            JSON.stringify({
+              message: "Route Not Found",
+            }),
+          ); 
+        }
+
+        function next(err) {
+          if (err) {
+            errorHandler(err, request, response, next);
+            return;
+          }
+          if (index === middlewares.length) {
+             return runRoute();
+          }
+
           const middleware = middlewares[index++];
-          middleware(request,response,next);
+          middleware(request, response, next);
         }
         next();
       });
