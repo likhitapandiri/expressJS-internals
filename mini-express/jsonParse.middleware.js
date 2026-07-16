@@ -1,5 +1,8 @@
-function json(req, res, next) {
-  
+function json(options) {
+  //Why the extra function?
+  //Because Express allows configuration.
+  // express.json({limit: "1mb"});express.json({  strict: false,});
+  return function (req, res, next) {
     let body = "";
     req.on("data", (chunk) => {
       body += chunk;
@@ -19,6 +22,7 @@ function json(req, res, next) {
       }
     });
   };
+};
 
 
 module.exports=json;

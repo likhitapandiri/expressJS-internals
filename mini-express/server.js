@@ -39,7 +39,7 @@ function getUsersByIdHandler(req, res) {
 
 app.use(logger);
 app.use(auth);
-app.use(json);
+app.use(json()); 
 app.get("/", homeHandler);
 app.get("/users", getUsersHandler);
 app.post("/users", createUserHandler);
