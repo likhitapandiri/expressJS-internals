@@ -42,20 +42,27 @@ function createApp() {
         // Find matching route
         const request = createRequest(req);//now ur router never recieves nodes raw req , it recieves your frameworks req
         const response = createResponse(res);
-        middlewareCheck(middlewares,request, response);
-        const route = router.match(routes, request);
-        if(route){
-          return route.handler(request, response);
-        }
+        let index=0;
+        function next(){
+          if (index === middlewares.length) {
+            const route = router.match(routes, request);
+            if (route) {
+              return route.handler(request, response);
+            }
 
-        // No route matched
-        response.statusCode = 404;
-        response.setHeader("Content-Type", "application/json");
-        response.send(
-          JSON.stringify({
-            message: "Route Not Found",
-          }),
-        ); //instead of end we call send 
+            // No route matched
+            response.statusCode = 404;
+            response.setHeader("Content-Type", "application/json");
+            response.send(
+              JSON.stringify({
+                message: "Route Not Found",
+              }),
+            ); //instead of end we call send
+          }
+          const middleware = middlewares[index++];
+          middleware(request,response,next);
+        }
+        next();
       });
 
       server.listen(port, () => {

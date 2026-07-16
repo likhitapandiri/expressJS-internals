@@ -36,6 +36,14 @@ It only stores them(registers them).
 every use simply does middlewares.push(fn);
 */
 
+/*
+what if any middleware fails 
+for ex: authnetcation failed 
+how do we stop the remaining middleware ??
+thast why express invented next()
+next means continue the pipeline
+*/
+
 function middlewareCheck(middlewares,req,res){
     for(const middleware of middlewares){
         middleware(req,res);
