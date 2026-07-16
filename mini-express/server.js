@@ -3,19 +3,29 @@ const createApp = require("./app");
 
 const app = createApp();
 function homeHandler(req, res) {
-  res.send("Home");
+  res.json({
+    path:req.path,
+    query:req.query,
+  })
 }
 
 function getUsersHandler(req, res) {
-  res.send("Get Users");
+    res.json({
+      path: req.path,
+      query: req.query,
+    });
 }
 
 function createUserHandler(req, res) {
-  res.send("Create User");
+    res.json({
+      path: req.path,
+      query: req.query,
+    });
 }
 
 app.get("/", homeHandler);
 app.get("/users", getUsersHandler);
 app.post("/users", createUserHandler);
+
 
 app.listen(3000);

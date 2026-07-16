@@ -26,14 +26,14 @@ const { create } = require("node:domain");
 
 
 function createRequest(req) {
-    const url = new URL(req.url,"http://localhost");
-    req.path = url.pathname;
-    req.query = Object.fromEntries(
-        url.searchParams.entries()
-    );
-    req.params = {}
-    return req;
-    //we didnt created a new obj,we enhanced the existing INcomingMessage Object,thats what express does 
+  const url = new URL(req.url, "http://localhost");
+  req.path = url.pathname;
+  //node only gives you req.url,method but not query and params- doesnt separet path and query
+  req.query = Object.fromEntries(url.searchParams.entries());
+  req.params = {};
+  console.log(req.query);
+  return req;
+  //we didnt created a new obj,we enhanced the existing INcomingMessage Object,thats what express does
 }
 
 module.exports=createRequest;

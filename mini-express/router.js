@@ -1,6 +1,6 @@
 function match(routes,req){
             for (const route of routes) {
-              if (route.method === req.method && route.path === req.url) {
+              if (route.method === req.method && route.path === req.path) {
                 return route;
               }
             }
