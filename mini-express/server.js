@@ -3,15 +3,15 @@ const createApp = require("./app");
 
 const app = createApp();
 function homeHandler(req, res) {
-  res.end("Home");
+  res.send("Home");
 }
 
 function getUsersHandler(req, res) {
-  res.end("Get Users");
+  res.send("Get Users");
 }
 
 function createUserHandler(req, res) {
-  res.end("Create User");
+  res.send("Create User");
 }
 
 app.get("/", homeHandler);

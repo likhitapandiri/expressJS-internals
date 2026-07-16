@@ -4,6 +4,7 @@ const http = require("http");
 const router = require("./router");
 const { create } = require("domain");
 const createRequest = require("./request");
+const createResponse = require("./response");
 
 function createApp() {
   // Private route registry
@@ -33,20 +34,20 @@ function createApp() {
       const server = http.createServer((req, res) => {
         // Find matching route
         const request = createRequest(req);//now ur router never recieves nodes raw req , it recieves your frameworks req
-
+        const response = createResponse(res);
         const route = router.match(routes, request);
         if(route){
-          return route.handler(req,res);
+          return route.handler(request, response);
         }
 
         // No route matched
-        res.statusCode = 404;
-        res.setHeader("Content-Type", "application/json");
-        res.end(
+        response.statusCode = 404;
+        response.setHeader("Content-Type", "application/json");
+        response.send(
           JSON.stringify({
             message: "Route Not Found",
           }),
-        );
+        ); //instead of end we call send 
       });
 
       server.listen(port, () => {
