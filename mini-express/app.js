@@ -6,7 +6,7 @@ const { create } = require("domain");
 const createRequest = require("./request");
 const createResponse = require("./response");
 const middlewareCheck = require("./middleware");
-const errorHandler = require("./error.middleware");
+const errorHandler = require("./middleware/error.middleware");
 
 function createApp() {
   // Private route registry

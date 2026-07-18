@@ -1,10 +1,11 @@
 //applican code
-const logger = require("./logger.middleware")
-const auth = require("./auth.middleware");
+const logger = require("./middleware/logger.middleware")
+const auth = require("./middleware/auth.middleware");
 const createApp = require("./app");
-const json = require("./jsonParse.middleware");;
+const json = require("./middleware/jsonParse.middleware");;
 const app = createApp();
 const userRouter=require("./userRouter");
+const static = require("./middleware/static.middleware");
 function homeHandler(req, res) {
   res.json({
     path:req.path,
@@ -37,6 +38,7 @@ function getUsersByIdHandler(req, res) {
   });
 }
 
+app.use(static("public"));
 app.use(logger);
 app.use(auth);
 app.use(json()); 
