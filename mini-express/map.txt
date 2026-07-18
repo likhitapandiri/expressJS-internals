@@ -1,0 +1,23 @@
+| Express API        | What it really is                                                  |
+| ------------------ | ------------------------------------------------------------------ |
+| `express()`        | Creates an app object with route and middleware stacks             |
+
+| `app.get()`        | Pushes a route definition into the routing table                   |
+
+| `app.post()`       | Same for POST                                                      |
+
+| `app.use()`        | Registers middleware                                               |
+
+| `next()`           | Advances to the next layer in the stack                            |
+
+| `req`              | Extended `IncomingMessage`                                         |
+
+| `res`              | Extended `ServerResponse`                                          |
+
+| `express.json()`   | Middleware that reads and parses the request body                  |
+
+| `express.static()` | Middleware that serves files from disk                             |
+
+| `Router()`         | A mini app with its own routing stack                              |
+
+| Error middleware   | A middleware function with four parameters `(err, req, res, next)` |
